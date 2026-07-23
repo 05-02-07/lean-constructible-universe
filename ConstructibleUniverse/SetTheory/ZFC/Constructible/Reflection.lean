@@ -16,6 +16,13 @@ subformulas with parameters in the current level are added.  The union level
 is then closed under the relevant witnesses, so the Tarski--Vaught induction
 shows that the formula has the same truth value there as in the full class
 `L`.
+
+The witness selector below lives in Lean's ambient classical metatheory.  It
+is used only to obtain ordinal bounds in this semantic proof and is not an
+internally represented choice function of `L`.  Consequently this file
+implements the standard reflection argument for the concrete `ZFSet`
+universe; it is not by itself a syntactic reflection proof over an arbitrary
+model of ZF.
 -/
 
 @[expose] public section
@@ -77,7 +84,8 @@ theorem ClosesFrom.mono_right {n : Nat} {phi : FOFormula n}
       rcases h.2 s hs hsat with ⟨x, hx, hphi⟩
       exact ⟨x, LStageZF_mono hbeta hx, hphi⟩
 
-/-- A total chosen witness, using the empty set when the existential is false. -/
+/-- A total metatheoretically chosen witness, using the empty set when the
+existential is false.  This definition is not an internal choice function. -/
 noncomputable def chosenWitness {n : Nat} (phi : FOFormula (n + 1))
     (s : Tuple ZFSet.{u} n) : ZFSet.{u} := by
   classical

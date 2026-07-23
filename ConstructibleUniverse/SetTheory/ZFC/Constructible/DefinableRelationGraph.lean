@@ -130,17 +130,28 @@ namespace Model
 
 /--
 Every fixed first-order relation on a constructible domain has a graph which
-is itself a constructible set.
+is itself a constructible set.  The first part of the specification records
+that every member of the constructed set is one of the intended Kuratowski
+pairs; this stronger form is useful when the graph is subsequently treated
+as an internal function.
 -/
-theorem exists_definableRelationGraph {n : Nat}
+theorem exists_definableRelationGraph_with_support {n : Nat}
     (phi : FOFormula (n + 2))
     (params : Tuple LCarrier.{u} n) (domain : LCarrier.{u}) :
-    ∃ relation : LCarrier.{u}, ∀ x y : LCarrier.{u},
-      GraphRel relation x y ↔
-        x.1 ∈ domain.1 ∧ y.1 ∈ domain.1 ∧
-          FOFormula.Satisfies
-            (fun z w : LCarrier.{u} => z.1 ∈ w.1)
-            phi (snoc (snoc params x) y) := by
+    ∃ relation : LCarrier.{u},
+      (∀ pair : LCarrier.{u}, pair.1 ∈ relation.1 →
+        ∃ x y : LCarrier.{u},
+          x.1 ∈ domain.1 ∧ y.1 ∈ domain.1 ∧
+            pair.1 = ZFSet.pair x.1 y.1 ∧
+              FOFormula.Satisfies
+                (fun z w : LCarrier.{u} => z.1 ∈ w.1)
+                phi (snoc (snoc params x) y)) ∧
+        ∀ x y : LCarrier.{u},
+          GraphRel relation x y ↔
+            x.1 ∈ domain.1 ∧ y.1 ∈ domain.1 ∧
+              FOFormula.Satisfies
+                (fun z w : LCarrier.{u} => z.1 ∈ w.1)
+                phi (snoc (snoc params x) y) := by
   have hpairs : ∀ q ∈ ZFSet.prod domain.1 domain.1, q ∈ L := by
     intro q hq
     rcases ZFSet.mem_prod.mp hq with ⟨x, hx, y, hy, rfl⟩
@@ -154,7 +165,15 @@ theorem exists_definableRelationGraph {n : Nat}
   rcases exists_separationLCarrier
       (DefinableRelationGraph.graphFormula phi)
       extendedParams container with ⟨relation, hrelation⟩
-  refine ⟨relation, ?_⟩
+  refine ⟨relation, ?_, ?_⟩
+  · intro pair hpairRelation
+    rcases (hrelation pair).mp hpairRelation with
+      ⟨_hpairContainer, hformula⟩
+    rcases (DefinableRelationGraph.satisfies_graphFormula
+        phi params domain pair).mp
+        (by simpa only [extendedParams] using hformula) with
+      ⟨x, y, hx, hy, hpair, hphi⟩
+    exact ⟨x, y, hx, hy, hpair, hphi⟩
   intro x y
   let pair : LCarrier.{u} := orderedPairLCarrier x y
   rw [GraphRel, ← orderedPairLCarrier_val x y]
@@ -185,6 +204,23 @@ theorem exists_definableRelationGraph {n : Nat}
     apply (DefinableRelationGraph.satisfies_graphFormula
       phi params domain pair).mpr
     exact ⟨x, y, hx, hy, rfl, hphi⟩
+
+/--
+Every fixed first-order relation on a constructible domain has a graph which
+is itself a constructible set.
+-/
+theorem exists_definableRelationGraph {n : Nat}
+    (phi : FOFormula (n + 2))
+    (params : Tuple LCarrier.{u} n) (domain : LCarrier.{u}) :
+    ∃ relation : LCarrier.{u}, ∀ x y : LCarrier.{u},
+      GraphRel relation x y ↔
+        x.1 ∈ domain.1 ∧ y.1 ∈ domain.1 ∧
+          FOFormula.Satisfies
+            (fun z w : LCarrier.{u} => z.1 ∈ w.1)
+            phi (snoc (snoc params x) y) := by
+  rcases exists_definableRelationGraph_with_support
+      phi params domain with ⟨relation, _hsupport, hrelation⟩
+  exact ⟨relation, hrelation⟩
 
 /-- The relation on a set carrier interpreted by a fixed formula. -/
 def formulaRelOn {n : Nat} (phi : FOFormula (n + 2))

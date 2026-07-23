@@ -17,8 +17,9 @@ a list by the finite graph
 
 `{ <xs[i], i> | i < xs.length }`
 
-and stores its length alongside that graph.  The graph convention agrees with
-Mathlib's convention that a function graph contains `<output,input>`.
+and stores its length alongside that graph.  This indexed-sequence encoding
+uses pairs `<output,input>`.  It is intentionally distinct from Mathlib's
+`ZFSet.IsFunc` convention, whose function graphs use `<input,output>`.
 -/
 
 @[expose] public section

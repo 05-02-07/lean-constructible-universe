@@ -809,7 +809,10 @@ theorem subset_DefZF_iff_isTransitive {a : ZFSet.{u}} :
 Every value of `LStageZF` is an actual `ZFSet`.  At a limit ordinal `l`, the
 index type `Set.Iio l` is small in universe `u`; `replacementRangeZF` first
 forms the range of the preceding levels as a ZFC set and `limitUnionZF` then
-applies internal union.
+applies internal union.  This use of `ZFSet.image` is the ambient,
+metatheoretic Replacement step in the standard external recursion defining
+`L`.  Mathlib's class `ZFSet.Definable` means that a function lifts to `PSet`;
+it does not assert object-language first-order definability in `L`.
 -/
 
 /--
@@ -821,8 +824,10 @@ noncomputable def replacementValueZF (l : Ordinal.{u})
   if hz : z.rank < l then Xs z.rank hz else ∅
 
 /--
-The replacement image of the internal ordinal `l.toZFSet` under the family
-`Xs`.  Thus this is an actual `ZFSet` containing exactly the preceding stages.
+The ambient replacement image of the internal ordinal `l.toZFSet` under the
+externally given family `Xs`.  Thus this is an actual `ZFSet` containing
+exactly the preceding stages.  No claim is made here that `Xs` is represented
+by a function graph inside `L`.
 -/
 noncomputable def replacementRangeZF (l : Ordinal.{u})
     (Xs : ∀ β < l, ZFSet.{u}) : ZFSet.{u} := by

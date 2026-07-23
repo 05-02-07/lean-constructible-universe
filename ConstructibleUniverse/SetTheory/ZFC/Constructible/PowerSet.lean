@@ -14,6 +14,12 @@ The ambient powerset of a constructible set need not itself be constructible.
 The powerset computed by `L` contains exactly those ambient subsets which are
 constructible.  We first bound all such subsets in one level and then define
 the required collection over that level.
+
+This is the standard inner-model proof using the ambient set
+`P(a) intersect L`.  Here that ambient set is constructed by Mathlib's
+predicate-valued `ZFSet.sep`.  The resulting membership theorem is exact, but
+this operation should not be confused with an already formalized invocation
+of an object-language formula defining `L` in an arbitrary ZFC model.
 -/
 
 @[expose] public section

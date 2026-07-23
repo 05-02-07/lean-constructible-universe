@@ -13,6 +13,12 @@ Ambient choice selects one constructible witness for each member of the
 given internal set.  Since that index type is small, the occurrence levels of
 all selected witnesses have a supremum.  The corresponding constructible
 stage is itself an element of `L` and collects every selected witness.
+
+The selected family is a function in Lean's classical metatheory, not a
+function graph assumed to belong to `L`.  Thus there is no circular use of
+the target Axiom of Choice.  A proof parameterized over arbitrary ZF models
+would instead have to internalize the corresponding rank-bounding or
+Collection argument.
 -/
 
 @[expose] public section
